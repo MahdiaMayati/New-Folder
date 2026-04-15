@@ -1,0 +1,1583 @@
+{
+	"info": {
+		"_postman_id": "e9f3d2c1-5b4a-4d8e-9f0c-1a2b3c4d5e6f",
+		"name": "Domestic Services Mobile API",
+		"description": "Laravel Sanctum API for domestic services (Flutter). Base path: /api/v1. Import this collection with the matching environment. Set {{base_url}} to your server (no trailing slash).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000"
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register Customer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    try {",
+									"        var j = pm.response.json();",
+									"        if (j.data && j.data.token) {",
+									"            pm.environment.set('customer_token', j.data.token);",
+									"            pm.environment.set('token', j.data.token);",
+									"        }",
+									"    } catch (e) {}",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Jane Customer\",\n  \"email\": \"{{customer_email}}\",\n  \"phone\": \"+971500000001\",\n  \"password\": \"{{customer_password}}\",\n  \"password_confirmation\": \"{{customer_password}}\",\n  \"device_name\": \"Postman\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/auth/register/customer",
+						"description": "Creates a user with role `customer` and returns a Sanctum personal access token."
+					},
+					"response": []
+				},
+				{
+					"name": "Register Artisan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    try {",
+									"        var j = pm.response.json();",
+									"        if (j.data && j.data.token) {",
+									"            pm.environment.set('artisan_token', j.data.token);",
+									"            pm.environment.set('token', j.data.token);",
+									"        }",
+									"    } catch (e) {}",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Ahmed Artisan\",\n  \"email\": \"{{artisan_email}}\",\n  \"phone\": \"+971500000002\",\n  \"password\": \"{{artisan_password}}\",\n  \"password_confirmation\": \"{{artisan_password}}\",\n  \"specialty_title\": \"Plumber\",\n  \"bio\": \"Residential plumbing.\",\n  \"category_ids\": [{{category_id}}],\n  \"device_name\": \"Postman\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/auth/register/artisan",
+						"description": "Creates user (role artisan) + ArtisanProfile in pending approval. Optional category_ids on signup."
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    try {",
+									"        var j = pm.response.json();",
+									"        if (j.data && j.data.token) {",
+									"            pm.environment.set('token', j.data.token);",
+									"            var role = j.data.user && j.data.user.role;",
+									"            if (role === 'customer') pm.environment.set('customer_token', j.data.token);",
+									"            if (role === 'artisan') pm.environment.set('artisan_token', j.data.token);",
+									"        }",
+									"    } catch (e) {}",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{customer_email}}\",\n  \"password\": \"{{customer_password}}\",\n  \"device_name\": \"Postman\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/auth/login",
+						"description": "Use `email` OR `phone` (required_without each other) + `password`. Staff accounts receive 403. Inactive accounts receive 422."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/auth/logout",
+						"description": "Revokes the current Sanctum token only."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout All",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/auth/logout-all",
+						"description": "Deletes all personal access tokens for the authenticated user."
+					},
+					"response": []
+				},
+				{
+					"name": "Me",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/auth/me",
+						"description": "Current authenticated user (UserResource)."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Jane Updated\",\n  \"phone\": \"+971500000099\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/auth/profile",
+						"description": "Partial update: name, email, phone, password (+ password_confirmation) — all optional; use `sometimes` rules."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Categories",
+			"item": [
+				{
+					"name": "List Categories",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/categories?q=&per_page=50",
+						"description": "Public. Active categories only. Paginated."
+					},
+					"response": []
+				},
+				{
+					"name": "Category Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/categories/{{category_id}}",
+						"description": "Public. Route model binding by category id. 404 if inactive."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Artisans",
+			"item": [
+				{
+					"name": "Nearby Artisans",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisans/nearby?latitude=25.2048&longitude=55.2708&radius_km=25&category_id={{category_id}}&per_page=20",
+						"description": "Public. Approved, accepting orders, with coordinates. Haversine distance filter."
+					},
+					"response": []
+				},
+				{
+					"name": "Top Rated Artisans",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisans/top-rated?per_page=20",
+						"description": "Public. Same as list with sort=rating and accepting_only=true."
+					},
+					"response": []
+				},
+				{
+					"name": "Search / List Artisans",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisans?q=&category_id={{category_id}}&min_rating=&sort=&accepting_only=&per_page=20",
+						"description": "Public. Approved artisans only."
+					},
+					"response": []
+				},
+				{
+					"name": "Artisan Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisans/{{artisan_profile_id}}",
+						"description": "Public. ArtisanProfile id. 404 if not approved."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Customer Orders",
+			"item": [
+				{
+					"name": "Create Order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    try {",
+									"        var j = pm.response.json();",
+									"        if (j.data && j.data.id) pm.environment.set('order_id', String(j.data.id));",
+									"    } catch (e) {}",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"service_category_id\": {{category_id}},\n  \"artisan_profile_id\": {{artisan_profile_id}},\n  \"title\": \"Leaking kitchen tap\",\n  \"description\": \"Water dripping under the sink.\",\n  \"scheduled_at\": null,\n  \"address\": \"Dubai Marina\",\n  \"latitude\": 25.08,\n  \"longitude\": 55.14\n}"
+						},
+						"url": "{{base_url}}/api/v1/customer/orders",
+						"description": "Role: customer. `artisan_profile_id` optional (open pool). Artisan must be approved, accepting orders, and linked to category if set."
+					},
+					"response": []
+				},
+				{
+					"name": "My Orders",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/customer/orders?status=&per_page=15",
+						"description": "Paginated list of orders for the authenticated customer."
+					},
+					"response": []
+				},
+				{
+					"name": "Order Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/customer/orders/{{order_id}}",
+						"description": "Customer must own the order (policy)."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Order",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"cancelled_reason\": \"Schedule changed\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/customer/orders/{{order_id}}/cancel",
+						"description": "Allowed while status is `pending` or `accepted`."
+					},
+					"response": []
+				},
+				{
+					"name": "Order Status Timeline",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/customer/orders/{{order_id}}/status-logs",
+						"description": "Array of OrderStatusLogResource (from_status, to_status, note, changed_at, changed_by)."
+					},
+					"response": []
+				},
+				{
+					"name": "Upload Order Attachments",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "images[]",
+									"type": "file",
+									"src": [],
+									"description": "Add multiple rows with key images[] for multiple files (max 10, image, 5MB each)"
+								},
+								{
+									"key": "images[]",
+									"type": "file",
+									"src": [],
+									"description": "Duplicate field for second file"
+								}
+							]
+						},
+						"url": "{{base_url}}/api/v1/customer/orders/{{order_id}}/attachments",
+						"description": "multipart/form-data. Allowed while order is pending or accepted."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Artisan Profile",
+			"item": [
+				{
+					"name": "My Artisan Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/profile",
+						"description": "ArtisanProfileSelfResource including approval_status and proof URLs."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Artisan Profile (general)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"specialty_title\": \"Master Plumber\",\n  \"bio\": \"10+ years experience.\",\n  \"address\": \"Dubai\",\n  \"latitude\": 25.08,\n  \"longitude\": 55.14\n}"
+						},
+						"url": "{{base_url}}/api/v1/artisan/profile",
+						"description": "Single endpoint PATCH /artisan/profile — partial update via `sometimes` rules."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Availability",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"is_available\": false\n}"
+						},
+						"url": "{{base_url}}/api/v1/artisan/profile",
+						"description": "Same URL as general update; send only is_available."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Accepting Orders",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"is_accepting_orders\": false\n}"
+						},
+						"url": "{{base_url}}/api/v1/artisan/profile",
+						"description": "Same URL; send only is_accepting_orders."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Categories",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"category_ids\": [{{category_id}}]\n}"
+						},
+						"url": "{{base_url}}/api/v1/artisan/profile",
+						"description": "Replaces pivot: `category_ids` array syncs artisan_profile_service_category."
+					},
+					"response": []
+				},
+				{
+					"name": "Upload Profile Image",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": [],
+									"description": "Image only, max 5120 KB"
+								}
+							]
+						},
+						"url": "{{base_url}}/api/v1/artisan/profile/upload/profile-image",
+						"description": "Field name must be `file`."
+					},
+					"response": []
+				},
+				{
+					"name": "Upload ID Proof",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": [],
+									"description": "jpg, jpeg, png, webp, pdf — max 10 MB"
+								}
+							]
+						},
+						"url": "{{base_url}}/api/v1/artisan/profile/upload/id-proof",
+						"description": "Field name `file`."
+					},
+					"response": []
+				},
+				{
+					"name": "Upload Profession Proof",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": [],
+									"description": "Optional document"
+								}
+							]
+						},
+						"url": "{{base_url}}/api/v1/artisan/profile/upload/profession-proof",
+						"description": "Field name `file`."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Artisan Orders",
+			"item": [
+				{
+					"name": "Incoming Orders",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/orders/incoming?per_page=15",
+						"description": "Approved artisan only. Pending orders in pool (matching categories) or assigned to this artisan."
+					},
+					"response": []
+				},
+				{
+					"name": "Assigned Orders",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/orders/assigned?per_page=15",
+						"description": "All orders where artisan_profile_id is this artisan, excluding cancelled."
+					},
+					"response": []
+				},
+				{
+					"name": "Active Orders",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/orders/active?per_page=15",
+						"description": "accepted, in_progress, disputed for this artisan."
+					},
+					"response": []
+				},
+				{
+					"name": "Completed Orders",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/orders/completed?per_page=15",
+						"description": "Completed orders for this artisan."
+					},
+					"response": []
+				},
+				{
+					"name": "Order Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/orders/{{order_id}}",
+						"description": "Policy: assigned artisan, eligible pool pending order, or staff (not mobile)."
+					},
+					"response": []
+				},
+				{
+					"name": "Accept Order",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/orders/{{order_id}}/accept",
+						"description": "No body. Sets artisan on order and status accepted."
+					},
+					"response": []
+				},
+				{
+					"name": "Reject Order",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/orders/{{order_id}}/reject",
+						"description": "Pending + assigned to this artisan: clears assignment, stays pending."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark In Progress",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/orders/{{order_id}}/start",
+						"description": "POST .../start — transitions accepted → in_progress."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Completed",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"completion_notes\": \"Replaced washer, tested.\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/artisan/orders/{{order_id}}/complete",
+						"description": "in_progress → completed. Optional completion_notes."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reviews",
+			"item": [
+				{
+					"name": "Create Review",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rating\": 5,\n  \"comment\": \"Excellent service\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/customer/orders/{{order_id}}/reviews",
+						"description": "Customer only. Order must be completed, owned by customer, no existing review, order must have artisan."
+					},
+					"response": []
+				},
+				{
+					"name": "My Reviews (Customer)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/customer/reviews?per_page=20",
+						"description": "Reviews submitted by the customer."
+					},
+					"response": []
+				},
+				{
+					"name": "Artisan Reviews (received)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/reviews?per_page=20",
+						"description": "Approved artisan. Pagination meta may include `summary` (average_rating, completed_orders_count)."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Notifications",
+			"item": [
+				{
+					"name": "List Notifications",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    try {",
+									"        var j = pm.response.json();",
+									"        if (Array.isArray(j.data) && j.data.length && j.data[0].id) {",
+									"            pm.environment.set('notification_id', j.data[0].id);",
+									"        }",
+									"    } catch (e) {}",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/notifications?per_page=30",
+						"description": "Laravel database notifications for the authenticated user."
+					},
+					"response": []
+				},
+				{
+					"name": "Unread Count",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/notifications/unread-count",
+						"description": "data.unread_count"
+					},
+					"response": []
+				},
+				{
+					"name": "Mark One As Read",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/notifications/{{notification_id}}/read",
+						"description": "UUID id from notifications list."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark All As Read",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/notifications/read-all",
+						"description": "Marks all unread database notifications as read."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Support",
+			"item": [
+				{
+					"name": "Customer — Create Ticket",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    try {",
+									"        var j = pm.response.json();",
+									"        if (j.data && j.data.id) pm.environment.set('ticket_id', String(j.data.id));",
+									"    } catch (e) {}",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"subject\": \"Payment question\",\n  \"message\": \"I was charged twice.\",\n  \"related_order_id\": null\n}"
+						},
+						"url": "{{base_url}}/api/v1/customer/support/tickets",
+						"description": "Creates ticket + first public message. related_order_id must belong to customer or assigned artisan."
+					},
+					"response": []
+				},
+				{
+					"name": "Customer — My Tickets",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/customer/support/tickets?per_page=20",
+						"description": "Tickets where user_id is the authenticated user."
+					},
+					"response": []
+				},
+				{
+					"name": "Customer — Ticket Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/customer/support/tickets/{{ticket_id}}",
+						"description": "Owner only."
+					},
+					"response": []
+				},
+				{
+					"name": "Customer — Ticket Messages",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/customer/support/tickets/{{ticket_id}}/messages?per_page=50",
+						"description": "Internal staff messages (is_internal) are excluded."
+					},
+					"response": []
+				},
+				{
+					"name": "Customer — Send Ticket Message",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{customer_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"message\": \"Any update on this?\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/customer/support/tickets/{{ticket_id}}/messages",
+						"description": "Blocked when ticket status is closed (policy reply)."
+					},
+					"response": []
+				},
+				{
+					"name": "Artisan — Create Ticket",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"subject\": \"Payout issue\",\n  \"message\": \"Details here...\",\n  \"related_order_id\": null\n}"
+						},
+						"url": "{{base_url}}/api/v1/artisan/support/tickets",
+						"description": "Same payload rules; related_order must involve this artisan."
+					},
+					"response": []
+				},
+				{
+					"name": "Artisan — My Tickets",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/support/tickets?per_page=20",
+						"description": "Same controller as customer; scoped by authenticated user."
+					},
+					"response": []
+				},
+				{
+					"name": "Artisan — Ticket Details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/support/tickets/{{ticket_id}}",
+						"description": "Owner only."
+					},
+					"response": []
+				},
+				{
+					"name": "Artisan — Ticket Messages",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/api/v1/artisan/support/tickets/{{ticket_id}}/messages?per_page=50",
+						"description": "Non-internal messages only."
+					},
+					"response": []
+				},
+				{
+					"name": "Artisan — Send Ticket Message",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{artisan_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"message\": \"Following up.\"\n}"
+						},
+						"url": "{{base_url}}/api/v1/artisan/support/tickets/{{ticket_id}}/messages",
+						"description": "Same rules as customer."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
